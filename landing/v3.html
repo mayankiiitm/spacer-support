@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spacer: Compress Videos · Free up iPhone storage</title>
+<meta name="description" content="Spacer makes smaller copies of your iPhone videos, checks every copy against its original, and lets you decide what to delete. Everything stays on your iPhone.">
+<meta name="apple-itunes-app" content="app-id=6836681179">
+<meta name="theme-color" content="#07070b">
+<meta property="og:title" content="Spacer: Compress Videos">
+<meta property="og:description" content="Your videos in a lot less space, hard to tell from the originals.">
+<meta property="og:image" content="img/icon.png">
+<link rel="icon" href="img/favicon.png">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #07070b;
+  --bg-2: #0d0d13;
+  --card: rgba(255,255,255,0.035);
+  --line: rgba(255,255,255,0.09);
+  --text: #f5f5f7;
+  --muted: #a1a1aa;
+  --dim: #6b6b75;
+  --lilac: #9d9aff;
+  --green: #34c759;
+  --max: 1080px;
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+.wrap { width: min(var(--max), 100% - 48px); margin-inline: auto; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  background: rgba(7,7,11,0.72);
+  border-bottom: 1px solid transparent;
+  transition: border-color .3s;
+}
+.topbar.scrolled { border-bottom-color: var(--line); }
+.topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
+.brand img { width: 26px; height: 26px; border-radius: 6px; }
+.get {
+  font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 999px;
+  background: var(--text); color: #000; transition: background .2s;
+}
+.get:hover { background: #fff; }
+
+.hero { position: relative; padding: 72px 0 96px; isolation: isolate; }
+.hero::before {
+  content: ""; position: absolute; inset: -200px 0 auto; height: 980px; z-index: -1;
+  background: radial-gradient(540px 540px at 74% 48%, rgba(116,113,255,0.26), transparent 70%);
+}
+.hero .wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; }
+h1 { font-size: clamp(48px, 7vw, 80px); line-height: 1.05; letter-spacing: -0.022em; font-weight: 600; }
+h1 em { font-style: normal; color: var(--lilac); }
+.lede { font-size: clamp(18px, 2vw, 21px); color: var(--muted); margin-top: 26px; max-width: 32ch; line-height: 1.45; }
+.cta { display: flex; align-items: center; gap: 20px; margin-top: 38px; flex-wrap: wrap; }
+.badge { display: inline-block; transition: opacity .2s; }
+.badge:hover { opacity: .85; }
+.badge img { height: 50px; width: auto; }
+.cta small { color: var(--dim); font-size: 14px; }
+
+.phone {
+  position: relative; width: min(340px, 74vw); aspect-ratio: 1320 / 2868; margin-inline: auto;
+  border-radius: 54px; padding: 11px;
+  background: linear-gradient(150deg, #4a4a55 0%, #18181f 30%, #101016 70%, #34343e 100%);
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.10) inset, 0 0 0 2px rgba(0,0,0,0.6), 0 50px 100px -20px rgba(0,0,0,0.75);
+}
+.phone img { width: 100%; height: 100%; object-fit: cover; border-radius: 44px; }
+
+section { padding: 104px 0; }
+h2 { font-size: clamp(34px, 4.6vw, 52px); line-height: 1.08; letter-spacing: -0.02em; font-weight: 600; max-width: 20ch; }
+.intro { font-size: clamp(17px, 1.8vw, 20px); color: var(--muted); margin-top: 18px; max-width: 48ch; }
+
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 56px; }
+.step { border-radius: 26px; background: var(--card); border: 1px solid var(--line); overflow: hidden; display: flex; flex-direction: column; }
+.step .copy { padding: 30px 28px 26px; }
+.step .n { font-size: 14px; font-weight: 600; color: var(--lilac); font-variant-numeric: tabular-nums; }
+.step h3 { font-size: 22px; letter-spacing: -0.015em; font-weight: 600; margin-top: 8px; }
+.step p { color: var(--muted); font-size: 16px; margin-top: 8px; }
+.step .shot { margin-top: auto; height: 292px; overflow: hidden; background: #000; border-top: 1px solid var(--line); }
+.step .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+
+.proof { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 80px; align-items: center; }
+.proof figure { text-align: center; }
+.proof figcaption { margin-top: 22px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.proof figcaption b { color: var(--text); font-weight: 600; }
+.points { display: grid; gap: 26px; margin-top: 36px; max-width: 46ch; }
+.points b { display: block; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+.points span { color: var(--muted); font-size: 16px; }
+
+.checks { display: grid; grid-template-columns: 1fr 1fr; column-gap: 64px; margin-top: 48px; }
+.check { border-top: 1px solid var(--line); padding: 22px 0 24px; }
+.check b { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+.check p { color: var(--muted); font-size: 16px; margin-top: 4px; }
+
+.tiers { margin-top: 52px; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 48px; }
+.tier { border-top: 1px solid var(--line); padding-top: 26px; }
+.meter { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.07); overflow: hidden; margin-bottom: 22px; }
+.meter i { display: block; height: 100%; width: 0; border-radius: 999px; transition: width 1.4s var(--ease); }
+.tiers.in .meter i { width: var(--w); }
+.tier .tag { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.tier h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.015em; margin-top: 8px; }
+.tier p { color: var(--muted); font-size: 15px; margin-top: 8px; }
+.g { color: var(--green); } .y { color: #ffd60a; } .d { color: var(--dim); }
+
+.privacy { text-align: center; }
+.privacy h2, .privacy .intro { margin-inline: auto; }
+
+.faq { max-width: 760px; margin-top: 40px; border-top: 1px solid var(--line); }
+details { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; list-style: none; padding: 22px 0; font-size: 18px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 24px; letter-spacing: -0.01em; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 10px; height: 10px; border-right: 1.8px solid var(--muted); border-bottom: 1.8px solid var(--muted); transform: translateY(-3px) rotate(45deg); transition: transform .3s var(--ease); }
+details[open] summary::after { transform: translateY(3px) rotate(225deg); }
+details p { color: var(--muted); font-size: 16px; padding-bottom: 24px; max-width: 62ch; margin-top: -4px; }
+
+.final { text-align: center; padding: 128px 0 120px; }
+.final .icon { width: 104px; height: 104px; border-radius: 24px; margin: 0 auto 32px; box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.1) inset; }
+.final h2 { margin-inline: auto; }
+.final .cta { justify-content: center; margin-top: 32px; }
+
+footer { border-top: 1px solid var(--line); padding: 28px 0 44px; color: var(--dim); font-size: 13px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+footer .links { display: flex; gap: 26px; }
+footer a { transition: color .2s; }
+footer a:hover { color: var(--text); }
+
+.reveal { opacity: 0; transition: opacity .6s ease; }
+.reveal.in { opacity: 1; }
+
+@media (max-width: 900px) {
+  .hero { padding: 40px 0 72px; }
+  .hero .wrap, .proof { grid-template-columns: 1fr; gap: 44px; }
+  .hero .text { text-align: center; }
+  .hero .lede { margin-inline: auto; }
+  .hero .cta { justify-content: center; }
+  .phone { width: min(300px, 72vw); }
+  .steps, .tiers { grid-template-columns: 1fr; }
+  .steps { gap: 16px; }
+  .tiers { row-gap: 32px; }
+  .checks { grid-template-columns: 1fr; }
+  section { padding: 80px 0; }
+  .proof figure { order: 2; }
+  .final { padding: 96px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transition: none; }
+  .meter i { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/icon.png" alt="">Spacer</a>
+    <a class="get" href="https://apps.apple.com/app/id6836681179">Get the app</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="text">
+      <h1>Your videos.<br><em>A lot less space.</em></h1>
+      <p class="lede">Spacer makes smaller copies of your iPhone videos, checks every one against its original, and lets you decide what to delete.</p>
+      <div class="cta">
+        <a class="badge" href="https://apps.apple.com/app/id6836681179"><img src="img/appstore-badge.svg" alt="Download on the App Store"></a>
+        <small>Free · iOS 26 or later</small>
+      </div>
+    </div>
+    <div class="phone"><img src="img/1-library.webp" alt="Spacer's library: about 1.95 GB to free, with the saving for each video"></div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2 class="reveal">Measure. Compress. Compare.</h2>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="copy">
+          <span class="n">1</span>
+          <h3>See what you'll get back</h3>
+          <p>Spacer measures your videos and shows what each one will save. One slider sets size against detail, and every number follows it.</p>
+        </div>
+        <div class="shot"><img src="img/step-1.webp" alt="Summary card: you can free about 1 GB, with the quality slider on Balanced"></div>
+      </div>
+      <div class="step reveal">
+        <div class="copy">
+          <span class="n">2</span>
+          <h3>Compress what you pick</h3>
+          <p>A few, or all of them. Same resolution, frame rate, colour and HDR. Sound is copied untouched.</p>
+        </div>
+        <div class="shot"><img src="img/step-2.webp" alt="Progress ring at 44 percent: compressing 2 of 3"></div>
+      </div>
+      <div class="step reveal">
+        <div class="copy">
+          <span class="n">3</span>
+          <h3>Compare, then free</h3>
+          <p>Every copy waits in Ready to Free with its old and new size. Delete originals only when you're happy.</p>
+        </div>
+        <div class="shot"><img src="img/step-3.webp" alt="Ready to Free: three copies, each with its old and new size and a Compare button"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap proof">
+    <figure class="reveal">
+      <div class="phone"><img src="img/6-compare.webp" alt="Compare screen: the original on the left of the divider, Spacer's copy on the right"></div>
+      <figcaption>Original <b>72.8 MB</b> · Spacer's copy <b>45.5 MB</b></figcaption>
+    </figure>
+    <div class="reveal">
+      <h2>Look for yourself before you delete.</h2>
+      <p class="intro">Drag the divider across any video to see the original and the copy side by side, playing in sync.</p>
+      <div class="points">
+        <div><b>Nothing goes without you</b><span>Spacer never deletes on its own. Deleting goes through iOS's own prompt.</span></div>
+        <div><b>30 days to change your mind</b><span>Deleted originals sit in Recently Deleted in Photos for 30 days, like anything else you delete.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 class="reveal">Every copy is checked against its original.</h2>
+    <p class="intro reveal">Spacer calls a copy done only after comparing it with the original. If something doesn't match, the copy is thrown away and the original stays as it was.</p>
+    <div class="checks reveal">
+      <div class="check"><b>Resolution</b><p>Same size and orientation.</p></div>
+      <div class="check"><b>Every frame, on time</b><p>The same frames at the same moments, variable frame rates included.</p></div>
+      <div class="check"><b>Colour and HDR</b><p>Same colour space, brightness range and bit depth. HDR stays HDR.</p></div>
+      <div class="check"><b>Dolby Vision</b><p>Dolby Vision data is carried over for every frame.</p></div>
+      <div class="check"><b>Sound</b><p>Audio and Spatial Audio are copied bit for bit, never re-encoded.</p></div>
+      <div class="check"><b>Date and place</b><p>The copy keeps the date and location, so it sits where it belongs in Photos.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 class="reveal">Your camera spends more space than the picture needs.</h2>
+    <p class="intro reveal">A minute of 4K video can take 400 to 800 MB. Spacer re-encodes it on your iPhone and keeps only what the picture needs. How much that saves depends on how it was recorded, and Spacer tells you before you start.</p>
+    <div class="tiers reveal">
+      <div class="tier"><div class="meter"><i style="--w:86%;background:var(--green)"></i></div><span class="tag g">Big savings</span><h3>High-quality camera video</h3><p>4K at 60 fps on recent Pro iPhones, and other video recorded at high bitrates. Often less than half the size.</p></div>
+      <div class="tier"><div class="meter"><i style="--w:40%;background:#ffd60a"></i></div><span class="tag y">Some savings</span><h3>Standard camera settings</h3><p>Smaller gains, depending on what's in the shot. You see the number for each video first.</p></div>
+      <div class="tier"><div class="meter"><i style="--w:5%;background:var(--dim)"></i></div><span class="tag d">Left alone</span><h3>Already small</h3><p>Videos from chat and social apps are already squeezed. Spacer says so instead of making a worse copy.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="privacy" id="privacy">
+  <div class="wrap">
+    <h2 class="reveal">Nothing leaves your iPhone.</h2>
+    <p class="intro reveal">Every video is read, compressed and checked on your iPhone. No account, no upload, no ads, no tracking. There's no server to send anything to.</p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2 class="reveal">Questions.</h2>
+    <div class="faq reveal">
+      <details><summary>Will I see a difference?</summary><p>At the default setting the copy is hard to tell from the original unless you zoom in. The slider goes both ways: Sharpest for no visible difference, Smallest for the smallest files. You can compare every copy with its original before deleting anything.</p></details>
+      <details><summary>How much space will I get back?</summary><p>It depends on how your iPhone recorded each video. Pro iPhones recording 4K at 60 fps see the biggest savings, often more than half. Spacer measures your videos and shows the number for each one before you compress.</p></details>
+      <details><summary>Which videos does Spacer skip?</summary><p>Videos that are already small, and for now slo-mo, Cinematic, spatial, time-lapse, ProRes and videos edited in Photos, because a copy could lose something.</p></details>
+      <details><summary>Does it cost anything?</summary><p>No. Spacer is free, with no ads and no in-app purchases.</p></details>
+      <details><summary>What does it need?</summary><p>An iPhone on iOS 26 or later, and access to your videos so it can read them and save the copies.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <img class="icon reveal" src="img/icon.png" alt="Spacer app icon">
+    <h2 class="reveal">Make some space.</h2>
+    <div class="cta reveal">
+      <a class="badge" href="https://apps.apple.com/app/id6836681179"><img src="img/appstore-badge.svg" alt="Download on the App Store"></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Spacer</span>
+    <div class="links">
+      <a href="../">Support</a>
+      <a href="../privacy/">Privacy</a>
+      <a href="mailto:spacerdevapp@gmail.com">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+}, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+const bar = document.querySelector(".topbar");
+addEventListener("scroll", () => bar.classList.toggle("scrolled", scrollY > 8), { passive: true });
+</script>
+</body>
+</html>
